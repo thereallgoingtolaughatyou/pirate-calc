@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Pirate Calc
+Comment=Pirate Calculator with 6 memory slots
+Exec=python3 /home/mxbox/pirate-calc/pirate_calc.py
+Icon=pirate_calc
+Terminal=false
+Categories=Utility;Calculator;
+Keywords=calculator;math;memory;pirate;

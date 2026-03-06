@@ -1,0 +1,62 @@
+# ☠ Pirate Calc
+
+A dark-themed desktop calculator for Linux (KDE/GTK) with six memory slots and a calculation history pane.
+
+![Python](https://img.shields.io/badge/python-3.6%2B-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
+
+## Features
+
+- Six independent memory save (MS1–MS6) and recall (MR1–MR6) buttons
+- Calculation history pane — newest entry highlighted in yellow, older entries in white
+- Standard operations: `+ − × ÷`
+- Extra operations: square root, square, percent, negate
+- Parentheses support
+- Keyboard input supported
+- Dark theme
+- Yellow dot app icon, auto-installed to KDE hicolor icon theme
+- App menu entry created automatically on first run (KDE)
+
+## Requirements
+
+- Python 3.6+
+- Tkinter (`python3-tk`)
+
+### Install Tkinter (Debian/Ubuntu/KDE Neon)
+
+```bash
+sudo apt install python3-tk
+```
+
+## Installation
+
+```bash
+git clone https://github.com/thereallgoingtolaughatyou/pirate-calc.git
+cd pirate-calc
+python3 pirate_calc.py
+```
+
+## Add to App Menu (KDE)
+
+Copy the desktop entry to your local applications folder:
+
+```bash
+cp pirate-calc.desktop ~/.local/share/applications/
+kbuildsycoca6
+```
+
+Then search for **Pirate Calc** in your app launcher.
+
+## Usage
+
+| Button | Action |
+|--------|--------|
+| MS1–MS6 | Save current value to memory slot |
+| MR1–MR6 | Recall value from memory slot |
+| C | Clear |
+| ⌫ | Backspace |
+| = / Enter | Calculate |
+| Esc | Clear |
+
+## License
+
+MIT — free to use, modify, and distribute.
