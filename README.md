@@ -32,12 +32,14 @@ python3 pirate_calc.py
 
 ## Add to App Menu (KDE)
 
-Copy the desktop entry to your local applications folder:
+Copy the desktop entry to your local applications folder, pointing it at where you cloned the repo:
 
 ```bash
-cp pirate-calc.desktop ~/.local/share/applications/
+sed "s|/home/mxbox/pirate-calc|$PWD|" pirate-calc.desktop > ~/.local/share/applications/pirate-calc.desktop
 kbuildsycoca6
 ```
+
+The app icon is installed to `~/.local/share/icons/hicolor` the first time you run it.
 
 Then search for **Pirate Calc** in your app launcher.
 
@@ -50,7 +52,10 @@ Then search for **Pirate Calc** in your app launcher.
 | C | Clear |
 | ⌫ | Backspace |
 | = / Enter | Calculate |
-| Esc | Clear |
+| Esc / Delete | Clear |
+| F11 | Full screen on/off |
+| Right-click | Full screen, Keep on top, Clear history |
+| Double-click history | Reuse that result |
 
 ## License
 
