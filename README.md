@@ -1,8 +1,8 @@
 # ☠ Pirate Calc
 
-A dark-themed desktop calculator for Linux (KDE/GTK) with six memory slots and a calculation history pane.
+A dark-themed desktop calculator for Linux, built with PyQt6, with six memory slots and a calculation history pane.
 
-![Python](https://img.shields.io/badge/python-3.6%2B-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)
 
 ## Features
 
@@ -11,21 +11,16 @@ A dark-themed desktop calculator for Linux (KDE/GTK) with six memory slots and a
 - Standard operations: `+ − × ÷`
 - Extra operations: square root, square, percent, negate
 - Parentheses support
-- Keyboard input supported
+- Keyboard input supported (Enter/=, Backspace, Esc/Delete, %)
+- Double-click a history entry to reuse its result
+- Safe expression evaluation (no `eval`)
 - Dark theme
 - Yellow dot app icon, auto-installed to KDE hicolor icon theme
-- App menu entry created automatically on first run (KDE)
 
 ## Requirements
 
-- Python 3.6+
-- Tkinter (`python3-tk`)
-
-### Install Tkinter (Debian/Ubuntu/KDE Neon)
-
-```bash
-sudo apt install python3-tk
-```
+- Python 3.9+
+- PyQt6 (`sudo apt install python3-pyqt6`)
 
 ## Installation
 
