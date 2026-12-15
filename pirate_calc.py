@@ -6,10 +6,10 @@ import os
 import re
 import sys
 
-from PyQt6.QtCore import Qt, QRectF
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
+from PyQt6.QtCore import Qt, QRectF, QTimer
+from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPixmap, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget,
+    QApplication, QFrame, QMenu, QGridLayout, QHBoxLayout, QLabel, QListWidget,
     QListWidgetItem, QPushButton, QVBoxLayout, QWidget,
 )
 
@@ -126,7 +126,13 @@ class Calculator(QWidget):
         self.result_displayed = False
         self.memories = [0.0] * 6
 
-        root = QHBoxLayout(self)
+        # All controls live in a fixed-size body, centred in the window, so full screen
+        # just shows the calculator in the middle of the screen.
+        self.body = QWidget(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.body, 0, Qt.AlignmentFlag.AlignCenter)
+        root = QHBoxLayout(self.body)
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
 
@@ -138,7 +144,74 @@ class Calculator(QWidget):
         self._build_buttons(left)
         self._build_history(root)
 
-        self.setFixedSize(self.sizeHint())
+        self.body.setFixedSize(self.body.sizeHint())
+        self._normal_size = self.sizeHint()
+        self.setFixedSize(self._normal_size)
+
+        # Way out of full screen: a visible button, F11, and the right-click menu.
+        self.exit_fs_btn = self._button("✕  Exit full screen  (F11)", C["back"], C["btn_fg"], 10,
+                                        self.toggle_fullscreen, 32)
+        self.exit_fs_btn.setParent(self)
+        self.exit_fs_btn.adjustSize()
+        self.exit_fs_btn.hide()
+        QShortcut(QKeySequence(Qt.Key.Key_F11), self, activated=self.toggle_fullscreen)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._context_menu)
+
+    # ── Window: full screen / keep on top ─────────────────────────────────────
+
+    def toggle_fullscreen(self):
+        if self.isFullScreen():
+            self.showNormal()
+        else:
+            self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
+            self.showFullScreen()
+
+    def changeEvent(self, e):
+        super().changeEvent(e)
+        if e.type() == e.Type.WindowStateChange:
+            # Also covers full screen / maximise switched on from the KDE window menu.
+            QTimer.singleShot(0, self._sync_window_state)
+
+    def _sync_window_state(self):
+        big = bool(self.windowState() & (Qt.WindowState.WindowFullScreen | Qt.WindowState.WindowMaximized))
+        if big:
+            self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
+        else:
+            self.setFixedSize(self._normal_size)
+        self.exit_fs_btn.setVisible(self.isFullScreen())
+        self._place_exit_btn()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._place_exit_btn()
+
+    def _place_exit_btn(self):
+        b = self.exit_fs_btn
+        b.move(self.width() - b.width() - 16, 16)
+        b.raise_()
+
+    def _context_menu(self, pos):
+        m = QMenu(self)
+        m.setStyleSheet(f"QMenu {{ background:{C['btn']}; color:{C['btn_fg']}; }}"
+                        f"QMenu::item:selected {{ background:{C['op']}; }}")
+        fs = QAction("Exit full screen" if self.isFullScreen() else "Full screen", m)
+        fs.setShortcut(QKeySequence(Qt.Key.Key_F11))
+        fs.triggered.connect(self.toggle_fullscreen)
+        m.addAction(fs)
+        top = QAction("Keep on top", m, checkable=True)
+        top.setChecked(bool(self.windowFlags() & Qt.WindowType.WindowStaysOnTopHint))
+        top.toggled.connect(self._set_on_top)
+        m.addAction(top)
+        m.addSeparator()
+        m.addAction("Clear history", self.history.clear)
+        m.exec(self.mapToGlobal(pos))
+
+    def _set_on_top(self, on):
+        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, on)
+        self.show()
 
     # ── Builders ──────────────────────────────────────────────────────────────
 
