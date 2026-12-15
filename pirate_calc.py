@@ -2,21 +2,58 @@
 import tkinter as tk
 import struct, zlib, os, re
 
-# ── Yellow dot PNG icon generator ─────────────────────────────────────────────
+# ── Plus/minus PNG icon generator ─────────────────────────────────────────────
 
 def _make_dot_icon():
-    SIZE = 64
-    FG = (255, 215, 0, 255)  # yellow, opaque
-    BG = (0,   0,   0,   0)  # transparent
+    SIZE   = 64
+    YELLOW = (255, 215, 0, 255)
+    DARK   = (45,  45,  45, 255)
+    TRANS  = (0,   0,   0,   0)
 
-    cx = cy = (SIZE - 1) / 2.0
-    r  = cx - 2
+    MARGIN = 3
+    CORNER = 8
+    x0, y0, x1, y1 = MARGIN, MARGIN, SIZE - MARGIN - 1, SIZE - MARGIN - 1
+
+    def in_roundrect(x, y):
+        if not (x0 <= x <= x1 and y0 <= y <= y1):
+            return False
+        for cx2, cy2 in [(x0+CORNER, y0+CORNER), (x1-CORNER, y0+CORNER),
+                         (x0+CORNER, y1-CORNER), (x1-CORNER, y1-CORNER)]:
+            if x < x0+CORNER and y < y0+CORNER and (x,y)==(x,y):
+                pass
+        # corner check
+        if x < x0+CORNER and y < y0+CORNER:
+            return (x-(x0+CORNER))**2 + (y-(y0+CORNER))**2 <= CORNER**2
+        if x > x1-CORNER and y < y0+CORNER:
+            return (x-(x1-CORNER))**2 + (y-(y0+CORNER))**2 <= CORNER**2
+        if x < x0+CORNER and y > y1-CORNER:
+            return (x-(x0+CORNER))**2 + (y-(y1-CORNER))**2 <= CORNER**2
+        if x > x1-CORNER and y > y1-CORNER:
+            return (x-(x1-CORNER))**2 + (y-(y1-CORNER))**2 <= CORNER**2
+        return True
+
+    # Plus center (18, 32), Minus center (46, 32)
+    BAR_LEN = 6   # half-length of bar
+    BAR_THK = 2   # half-thickness of bar
+
+    def in_plus(x, y):
+        px, py = 18, 32
+        h = (px-BAR_LEN <= x <= px+BAR_LEN) and (py-BAR_THK <= y <= py+BAR_THK)
+        v = (px-BAR_THK <= x <= px+BAR_THK) and (py-BAR_LEN <= y <= py+BAR_LEN)
+        return h or v
+
+    def in_minus(x, y):
+        px, py = 46, 32
+        return (px-BAR_LEN <= x <= px+BAR_LEN) and (py-BAR_THK <= y <= py+BAR_THK)
 
     rows_data = []
     for y in range(SIZE):
         row = bytearray([0])  # PNG filter byte: None
         for x in range(SIZE):
-            row.extend(FG if (x - cx)**2 + (y - cy)**2 <= r**2 else BG)
+            if in_roundrect(x, y):
+                row.extend(YELLOW if (in_plus(x, y) or in_minus(x, y)) else DARK)
+            else:
+                row.extend(TRANS)
         rows_data.append(bytes(row))
 
     raw        = b''.join(rows_data)
